@@ -205,20 +205,25 @@ static void strip(Spr *out, int n, int ti) {
     for (int i = 0; i < n; ++i) out[i] = spr_cell(tex(ti), n, 1, i);
 }
 
+/* the .ipg: in the iPod launcher's folder for the game, or beside the game itself */
+#define LAUNCHER_DIR "/mnt/mmc/.ipodgames/games/vortex"
+
 static int find_ipg(char *out, int size) {
-    DIR *d = opendir(".");
-    struct dirent *e;
-    int found = 0;
-    while (d && (e = readdir(d))) {
-        int n = (int)strlen(e->d_name);
-        if (n > 4 && !strcasecmp(e->d_name + n - 4, ".ipg")) {
-            snprintf(out, (unsigned)size, "./%s", e->d_name);
-            found = 1;
-            break;
+    static const char *dirs[] = { LAUNCHER_DIR, "." };
+    for (unsigned i = 0; i < sizeof dirs / sizeof dirs[0]; ++i) {
+        DIR *d = opendir(dirs[i]);
+        struct dirent *e;
+        while (d && (e = readdir(d))) {
+            int n = (int)strlen(e->d_name);
+            if (n > 4 && !strcasecmp(e->d_name + n - 4, ".ipg")) {
+                snprintf(out, (unsigned)size, "%s/%s", dirs[i], e->d_name);
+                closedir(d);
+                return 1;
+            }
         }
+        if (d) closedir(d);
     }
-    if (d) closedir(d);
-    return found;
+    return 0;
 }
 
 /* a full-screen note in the game's own font, large enough to read at arm's length: it needs none of
@@ -242,7 +247,7 @@ static void notice(const char *title, const char *body) {
 static int load_all(void) {
     char path[300];
     if (!find_ipg(path, sizeof path)) {
-        notice("NO VORTEX .IPG", "Copy your Vortex .ipg file into the .vortex folder on the card, then start Vortex again.");
+        notice("NO VORTEX .IPG", "Copy your Vortex .ipg file into .ipodgames/games/vortex on the card, then start Vortex again.");
         return 0;
     }
     logf_("Reading %s", path);
@@ -255,7 +260,7 @@ static int load_all(void) {
     }
     if (getenv("VX_HOLDLOAD")) sleep_us(1500000); /* host tests: time to see the picture */
     if (!zip || tex_load(zip, "Vortex/tex") < 40 || levels_load(zip, "Vortex/gamedata/levels/levels") < 1) {
-        notice("WRONG .IPG", "This .ipg isn't Vortex, or it is damaged. Put your Vortex .ipg in the .vortex folder. vortex.log there says more.");
+        notice("WRONG .IPG", "This .ipg isn't Vortex, or it is damaged. Put your Vortex .ipg in .ipodgames/games/vortex on the card.");
         return 0;
     }
     sfx_load(zip, "Vortex/media/sfx");

@@ -11,7 +11,8 @@ game "Vortex" (the .ipg file iTunes kept). They aren't included: you supply the 
 INSTALL
 1. Install it from Library -> App Store -> Games on the Q2, or copy the .vortex folder to the
    root of the card. On a Mac, press Cmd-Shift-. in Finder to see dot-folders.
-2. Copy your Vortex .ipg into .vortex (any file name ending .ipg; it's read, never changed).
+2. Copy your Vortex .ipg into .ipodgames/games/vortex on the card (any file name ending .ipg;
+   it's read, never changed). One beside the game in .vortex is found too.
 3. Eject the card and open Library -> Games -> Vortex.
 
 CONTROLS
